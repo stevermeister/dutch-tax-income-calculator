@@ -96,6 +96,13 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       checked: false,
     },
     {
+      name: 'grossYearPlusAllowance',
+      sign: '',
+      title: 'Year Gross Income + Holiday Allowance',
+      label: 'Annual gross income including holiday allowance',
+      checked: false,
+    },
+    {
       name: 'grossMonth',
       sign: '',
       title: 'Month Gross Income',
@@ -384,7 +391,10 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
     this.dataSource = this.extraOptions
       .filter((option) => option.checked)
       .map((option) => {
-        let value = this.paycheck[option.name];
+        let value =
+          option.name === 'grossYearPlusAllowance'
+            ? this.paycheck.grossYear + (this.paycheck.grossAllowance || 0)
+            : this.paycheck[option.name];
 
         // When May payout is selected, exclude holiday from period amounts
         if (mayPayout && netAllowance > 0) {
