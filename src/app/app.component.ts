@@ -12,6 +12,22 @@ import { SwUpdate } from '@angular/service-worker';
     selector: 'app-root',
     templateUrl: './app.component.html',
     styles: [`
+    .extra-options-header-item {
+      margin-top: 16px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #e0e0e0;
+      margin-bottom: 8px;
+    }
+    .extra-options-header-item:first-child {
+      margin-top: 4px;
+    }
+    .extra-options-group-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #888;
+    }
     .output-results-table {
       width: 600px;
     }
@@ -81,13 +97,52 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
   paycheck!: any;
 
   extraOptions = [
+    // Net
+    { isHeader: true, title: 'Net', name: '', sign: '', label: '', checked: false },
     {
-      name: 'grossAllowance',
+      name: 'netYear',
       sign: '',
-      title: 'Year Gross Holiday Allowance',
-      label: 'Gross Holiday Allowance per year',
+      title: 'Year Net Income',
+      label: 'Annual Net Income',
+      checked: true,
+    },
+    {
+      name: 'netMonth',
+      sign: '',
+      title: 'Month Net Income',
+      label: 'Monthly Net Income',
+      checked: true,
+    },
+    {
+      name: 'netWeek',
+      sign: '',
+      title: 'Week Net Income',
+      label: 'Weekly Net Income',
       checked: false,
     },
+    {
+      name: 'netDay',
+      sign: '',
+      title: 'Day Net Income',
+      label: 'Daily Net Income',
+      checked: false,
+    },
+    {
+      name: 'netHour',
+      sign: '',
+      title: 'Hour Net Income',
+      label: 'Hourly Net Income',
+      checked: false,
+    },
+    {
+      name: 'netAllowance',
+      sign: '',
+      title: 'Year Net Holiday Allowance',
+      label: 'Year Net Holiday Allowance',
+      checked: false,
+    },
+    // Gross
+    { isHeader: true, title: 'Gross', name: '', sign: '', label: '', checked: false },
     {
       name: 'grossYear',
       sign: '',
@@ -124,25 +179,27 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       checked: false,
     },
     {
-      name: 'taxFreeYear',
-      sign: '-',
-      title: 'Tax Free Income',
-      label: 'Amount of income that goes tax free',
-      checked: false,
-    },
-    {
-      name: 'taxFree',
+      name: 'grossAllowance',
       sign: '',
-      title: 'Ruling Real Percentage',
-      label: 'Absolute Percentage calculated from ruling income and non ruling',
+      title: 'Year Gross Holiday Allowance',
+      label: 'Gross Holiday Allowance per year',
       checked: false,
     },
+    // Tax & Credits
+    { isHeader: true, title: 'Tax & Credits', name: '', sign: '', label: '', checked: false },
     {
       name: 'taxableYear',
       sign: '',
       title: 'Taxable Income',
       label: 'Taxable Income Amount',
       checked: true,
+    },
+    {
+      name: 'taxFreeYear',
+      sign: '-',
+      title: 'Tax Free Income',
+      label: 'Amount of income that goes tax free',
+      checked: false,
     },
     {
       name: 'payrollTax',
@@ -191,45 +248,10 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       checked: false,
     },
     {
-      name: 'netAllowance',
+      name: 'taxFree',
       sign: '',
-      title: 'Year Net Holiday Allowance',
-      label: 'Year Net Holiday Allowance',
-      checked: false,
-    },
-    {
-      name: 'netYear',
-      sign: '',
-      title: 'Year Net Income',
-      label: 'Annual Net Income',
-      checked: true,
-    },
-    {
-      name: 'netMonth',
-      sign: '',
-      title: 'Month Net Income',
-      label: 'Monthly Net Income',
-      checked: true,
-    },
-    {
-      name: 'netWeek',
-      sign: '',
-      title: 'Week Net Income',
-      label: 'Weekly Net Income',
-      checked: false,
-    },
-    {
-      name: 'netDay',
-      sign: '',
-      title: 'Day Net Income',
-      label: 'Daily Net Income',
-      checked: false,
-    },
-    {
-      name: 'netHour',
-      sign: '',
-      title: 'Hour Net Income',
-      label: 'Hourly Net Income',
+      title: 'Ruling Real Percentage',
+      label: 'Absolute Percentage calculated from ruling income and non ruling',
       checked: false,
     },
   ];
