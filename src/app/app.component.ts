@@ -289,6 +289,7 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
     params.get('allowance') && this.allowance.setValue(params.get('allowance') === 'true', opts);
     params.get('hoursAmount') && this.hoursAmount.setValue(Number(params.get('hoursAmount')), opts);
     params.get('ruling') && this.ruling.setValue(params.get('ruling') === 'true', opts);
+    params.get('rulingChoice') && this.rulingChoice.setValue(params.get('rulingChoice')!, opts);
     params.get('holidayPayoutMay') && this.holidayPayoutMay.setValue(params.get('holidayPayoutMay') === 'true', opts);
     if (params.get('extraOptions')) {
       const checkedNames = params.get('extraOptions')!.split(',');
@@ -502,6 +503,7 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       socialSecurity: true,
       hoursAmount: this.hoursAmount.getRawValue(),
       ruling: this.ruling.getRawValue(),
+      rulingChoice: this.rulingChoice.getRawValue(),
       holidayPayoutMay: this.holidayPayoutMay.getRawValue(),
       extraOptions: checkedExtraOptions || null,
     };
