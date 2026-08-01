@@ -108,7 +108,7 @@
           <mat-checkbox
             color="primary"
             [checked]="option.checked"
-            (change)="option.checked = !option.checked; recalculate()"
+            (change)="option.checked = !option.checked; recalculate(); updateRouter()"
             >{{ option.title }}</mat-checkbox
           >
         </li>

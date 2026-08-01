@@ -258,16 +258,22 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       this.screenWidth = window.innerWidth;
     };
     
-    this.route.queryParams.subscribe(queryParams => {
-      queryParams['income'] && this.income.setValue(Number(queryParams['income']));
-      queryParams['startFrom'] && this.startFrom.setValue(queryParams['startFrom']);
-      queryParams['selectedYear'] && this.selectedYear.setValue(queryParams['selectedYear']);
-      queryParams['older'] && this.older.setValue(queryParams['older'] === 'true');
-      queryParams['allowance'] && this.allowance.setValue(queryParams['allowance'] === 'true');
-      queryParams['hoursAmount'] && this.hoursAmount.setValue(queryParams['hoursAmount']);
-      queryParams['ruling'] && this.ruling.setValue(queryParams['ruling'] === 'true');
-      queryParams['holidayPayoutMay'] && this.holidayPayoutMay.setValue(queryParams['holidayPayoutMay'] === 'true');
-    });
+    const opts = { emitEvent: false };
+    const params = new URLSearchParams(window.location.search);
+    params.get('income') && this.income.setValue(Number(params.get('income')), opts);
+    params.get('startFrom') && this.startFrom.setValue(params.get('startFrom') as any, opts);
+    params.get('selectedYear') && this.selectedYear.setValue(params.get('selectedYear')!, opts);
+    params.get('older') && this.older.setValue(params.get('older') === 'true', opts);
+    params.get('allowance') && this.allowance.setValue(params.get('allowance') === 'true', opts);
+    params.get('hoursAmount') && this.hoursAmount.setValue(Number(params.get('hoursAmount')), opts);
+    params.get('ruling') && this.ruling.setValue(params.get('ruling') === 'true', opts);
+    params.get('holidayPayoutMay') && this.holidayPayoutMay.setValue(params.get('holidayPayoutMay') === 'true', opts);
+    if (params.get('extraOptions')) {
+      const checkedNames = params.get('extraOptions')!.split(',');
+      this.extraOptions.forEach(option => {
+        option.checked = checkedNames.includes(option.name);
+      });
+    }
 
 
     merge(
@@ -464,6 +470,7 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
   }
 
   updateRouter() {
+    const checkedExtraOptions = this.extraOptions.filter(o => o.checked).map(o => o.name).join(',');
     const raw: Record<string, unknown> = {
       income: this.income.getRawValue(),
       startFrom: this.startFrom.getRawValue(),
@@ -474,6 +481,7 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       hoursAmount: this.hoursAmount.getRawValue(),
       ruling: this.ruling.getRawValue(),
       holidayPayoutMay: this.holidayPayoutMay.getRawValue(),
+      extraOptions: checkedExtraOptions || null,
     };
 
     // Map invalid values to null so Angular Router removes them from the URL.
