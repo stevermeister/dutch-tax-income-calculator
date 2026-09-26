@@ -87,14 +87,14 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       sign: '',
       title: 'Year Gross Holiday Allowance',
       label: 'Gross Holiday Allowance per year',
-      checked: true,
+      checked: false,
     },
     {
       name: 'grossYear',
       sign: '',
       title: 'Year Gross Income',
       label: 'Annual Gross Income',
-      checked: true,
+      checked: false,
     },
     {
       name: 'grossMonth',
@@ -196,7 +196,7 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       sign: '',
       title: 'Year Net Holiday Allowance',
       label: 'Year Net Holiday Allowance',
-      checked: true,
+      checked: false,
     },
     {
       name: 'netYear',
