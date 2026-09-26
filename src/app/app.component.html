@@ -40,13 +40,17 @@
       <ul class="list-style-type-none">
         <li>
           <mat-checkbox color="primary" [formControl]="allowance"
-            >Holiday allowance included</mat-checkbox
+            >Salary includes holiday allowance (8%)</mat-checkbox
           >
         </li>
-        <li *ngIf="allowance.value">
-          <mat-checkbox color="primary" [formControl]="holidayPayoutMay"
-            >Holiday payout in May</mat-checkbox
+        <li>
+          <mat-checkbox color="primary" [formControl]="holidayPaidMonthly"
+            >Holiday allowance paid monthly</mat-checkbox
           >
+        </li>
+        <li class="mat-caption" style="color: #666; max-width: 320px;">
+          By law you receive at least 8% holiday allowance on top of your salary,
+          normally paid out in June. Monthly amounts exclude it unless it is paid monthly.
         </li>
         <li>
           <mat-checkbox color="primary" [formControl]="older"

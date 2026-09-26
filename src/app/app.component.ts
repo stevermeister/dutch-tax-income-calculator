@@ -2,7 +2,8 @@ import { Component, OnInit, AfterViewChecked, OnDestroy } from '@angular/core';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { constants, SalaryPaycheck } from 'dutch-tax-income-calculator';
+import { constants } from 'dutch-tax-income-calculator';
+import { calculatePaycheck, type Period } from './holiday-pay';
 import { fromEvent, interval, merge, Subject } from 'rxjs';
 import { debounceTime, filter, takeUntil } from 'rxjs/operators';
 import { CookieService } from 'ngx-cookie-service';
@@ -76,7 +77,7 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
   ruling = new FormControl(false);
   rulingChoice = new FormControl('normal');
   allowance = new FormControl(false);
-  holidayPayoutMay = new FormControl(false);
+  holidayPaidMonthly = new FormControl(false);
   older = new FormControl(false);
   paycheck!: any;
 
@@ -86,14 +87,14 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       sign: '',
       title: 'Year Gross Holiday Allowance',
       label: 'Gross Holiday Allowance per year',
-      checked: false,
+      checked: true,
     },
     {
       name: 'grossYear',
       sign: '',
       title: 'Year Gross Income',
       label: 'Annual Gross Income',
-      checked: false,
+      checked: true,
     },
     {
       name: 'grossMonth',
@@ -195,7 +196,7 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       sign: '',
       title: 'Year Net Holiday Allowance',
       label: 'Year Net Holiday Allowance',
-      checked: false,
+      checked: true,
     },
     {
       name: 'netYear',
@@ -266,7 +267,12 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       queryParams['allowance'] && this.allowance.setValue(queryParams['allowance'] === 'true');
       queryParams['hoursAmount'] && this.hoursAmount.setValue(queryParams['hoursAmount']);
       queryParams['ruling'] && this.ruling.setValue(queryParams['ruling'] === 'true');
-      queryParams['holidayPayoutMay'] && this.holidayPayoutMay.setValue(queryParams['holidayPayoutMay'] === 'true');
+      if (queryParams['holidayPaidMonthly']) {
+        this.holidayPaidMonthly.setValue(queryParams['holidayPaidMonthly'] === 'true');
+      } else if (queryParams['allowance'] === 'true') {
+        // Legacy links: an included allowance was spread monthly unless "payout in May" was set
+        this.holidayPaidMonthly.setValue(queryParams['holidayPayoutMay'] !== 'true');
+      }
     });
 
 
@@ -276,7 +282,7 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       this.selectedYear.valueChanges,
       this.older.valueChanges,
       this.allowance.valueChanges,
-      this.holidayPayoutMay.valueChanges,
+      this.holidayPaidMonthly.valueChanges,
       this.hoursAmount.valueChanges,
       this.rulingChoice.valueChanges,
       this.ruling.valueChanges
@@ -361,53 +367,23 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
 
   recalculate(): void {
     this.calculationSubject.next();
-    const salary = {
+    this.paycheck = calculatePaycheck({
       income: this.income.getRawValue() ?? 0,
-      allowance: this.allowance.getRawValue() ?? false,
-      socialSecurity: true,
-      older: this.older.getRawValue() ?? false,
+      startFrom: (this.startFrom.getRawValue() ?? 'Year') as Period,
+      year: +(this.selectedYear.getRawValue() ?? constants.currentYear),
       hours: this.hoursAmount.getRawValue() ?? 0,
-    };
-    this.paycheck = new SalaryPaycheck(
-      salary,
-      this.startFrom.getRawValue()!,
-      +(this.selectedYear.getRawValue() ?? constants.currentYear),
-      {
+      older: this.older.getRawValue() ?? false,
+      allowanceIncluded: this.allowance.getRawValue() ?? false,
+      paidMonthly: this.holidayPaidMonthly.getRawValue() ?? false,
+      ruling: {
         checked: this.ruling.getRawValue() ?? false,
         choice: this.rulingChoice.getRawValue() ?? 'normal',
-      } as any
-    );
-
-    const mayPayout = this.holidayPayoutMay.getRawValue() && this.allowance.getRawValue();
-    const netAllowance = this.paycheck.netAllowance || 0;
+      },
+    });
 
     this.dataSource = this.extraOptions
       .filter((option) => option.checked)
-      .map((option) => {
-        let value = this.paycheck[option.name];
-
-        // When May payout is selected, exclude holiday from period amounts
-        if (mayPayout && netAllowance > 0) {
-          const netYearWithoutHoliday = this.paycheck.netYear - netAllowance;
-          switch (option.name) {
-            case 'netMonth':
-              value = netYearWithoutHoliday / 12;
-              break;
-            case 'netWeek':
-              value = netYearWithoutHoliday / 52;
-              break;
-            case 'netDay':
-              value = netYearWithoutHoliday / 255;
-              break;
-            case 'netHour':
-              value = netYearWithoutHoliday / (52 * (this.hoursAmount.getRawValue() || 40));
-              break;
-          }
-        }
-
-        return { name: option.title, value };
-      });
-    
+      .map((option) => ({ name: option.title, value: this.paycheck[option.name] }));
 
     this.cellsWithOverflow.clear();
   }
@@ -473,7 +449,8 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       socialSecurity: true,
       hoursAmount: this.hoursAmount.getRawValue(),
       ruling: this.ruling.getRawValue(),
-      holidayPayoutMay: this.holidayPayoutMay.getRawValue(),
+      holidayPaidMonthly: this.holidayPaidMonthly.getRawValue(),
+      holidayPayoutMay: null,
     };
 
     // Map invalid values to null so Angular Router removes them from the URL.
