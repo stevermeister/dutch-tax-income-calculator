@@ -7,6 +7,7 @@ import { fromEvent, interval, merge, Subject } from 'rxjs';
 import { debounceTime, filter, takeUntil } from 'rxjs/operators';
 import { CookieService } from 'ngx-cookie-service';
 import { SwUpdate } from '@angular/service-worker';
+import { environment } from '../environments/environment';
 
 @Component({
     selector: 'app-root',
@@ -14,6 +15,31 @@ import { SwUpdate } from '@angular/service-worker';
     styles: [`
     .output-results-table {
       width: 600px;
+    }
+
+    .partner-cta-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .partner-label {
+      display: inline-block;
+      margin-bottom: 6px;
+      padding: 1px 6px;
+      border: 1px solid #9e9e9e;
+      border-radius: 4px;
+      color: #757575;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .partner-cta-text {
+      margin: 0;
+    }
+    .partner-cta-content a {
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     
     @media (max-width: 600px) {
@@ -46,6 +72,11 @@ import { SwUpdate } from '@angular/service-worker';
       .results-container {
         flex-direction: column;
       }
+
+      .partner-cta-content {
+        flex-direction: column;
+        align-items: flex-start;
+      }
     }
   `],
     animations: [
@@ -60,6 +91,8 @@ import { SwUpdate } from '@angular/service-worker';
 })
 export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
   showDonateButton = false;
+  readonly showPartnerCta = environment.showPartnerCta;
+  readonly partnerCtaUrl = environment.partnerCtaUrl;
   totalCalculations = 0;
   private calculationSubject = new Subject<void>();
   private destroy$ = new Subject<void>();

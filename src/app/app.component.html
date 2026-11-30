@@ -216,6 +216,16 @@
     {{ tooltipValue }}
   </div>
 
+  <mat-card *ngIf="showPartnerCta" class="partner-cta">
+    <mat-card-content class="partner-cta-content">
+      <div>
+        <span class="partner-label">Partner</span>
+        <p class="partner-cta-text mat-body-1">Worked in the Netherlands only part of the year, or live abroad? You may be entitled to a Dutch tax refund.</p>
+      </div>
+      <a mat-flat-button color="primary" [href]="partnerCtaUrl" target="_blank" rel="sponsored noopener">Check your refund</a>
+    </mat-card-content>
+  </mat-card>
+
   <app-ruling [year]="+(selectedYear.getRawValue() || 0)"></app-ruling>
 
   <mat-card class="description">
