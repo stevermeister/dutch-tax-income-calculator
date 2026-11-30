@@ -1,0 +1,2 @@
+# Serve the static privacy page; must come before any SPA fallback.
+/privacy  /privacy.html  200

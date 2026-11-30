@@ -8,7 +8,11 @@
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
 
-    gtag('config', 'G-N8CJ1CQ0KY');
+    // Report the page without its query string: the calculator keeps salary
+    // inputs (income, hours, ruling, ...) in URL params, which must not reach GA.
+    var cleanLocation = location.origin + location.pathname;
+    gtag('set', { page_location: cleanLocation });
+    gtag('config', 'G-N8CJ1CQ0KY', { page_location: cleanLocation });
     // TODO: remove UA config after verifying GA4 native data
     gtag('config', 'UA-12112718-8');
   </script>
@@ -16,7 +20,7 @@
   <title>Dutch Income Tax Calculator 2026 — IB Aangifte 2025 | thetax.nl</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Calculate your Dutch income tax for tax years 2025 and 2026. Includes 30% ruling, box 1/2/3, heffingskortingen — free, no signup, no ads.">
+  <meta name="description" content="Calculate your Dutch income tax for tax years 2025 and 2026. Includes 30% ruling, box 1/2/3, heffingskortingen — free, no signup.">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
@@ -44,7 +48,7 @@
     "@type": "WebApplication",
     "name": "Dutch Income Tax Calculator",
     "url": "https://thetax.nl/",
-    "description": "Calculate your Dutch income tax for tax years 2025 and 2026. Includes 30% ruling, box 1/2/3, heffingskortingen — free, no signup, no ads.",
+    "description": "Calculate your Dutch income tax for tax years 2025 and 2026. Includes 30% ruling, box 1/2/3, heffingskortingen — free, no signup.",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "Any",
     "offers": {
