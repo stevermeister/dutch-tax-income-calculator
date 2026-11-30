@@ -43,11 +43,6 @@
             >Holiday allowance included</mat-checkbox
           >
         </li>
-        <li *ngIf="allowance.value">
-          <mat-checkbox color="primary" [formControl]="holidayPayoutMay"
-            >Holiday payout in May</mat-checkbox
-          >
-        </li>
         <li>
           <mat-checkbox color="primary" [formControl]="older"
             >66 years & older</mat-checkbox
@@ -104,6 +99,11 @@
     <mat-card>
       <h3>Extra Options</h3>
       <ul class="list-style-type-none">
+        <li>
+          <mat-checkbox color="primary" [formControl]="holidayPaidMonthly"
+            >Holiday allowance paid monthly</mat-checkbox
+          >
+        </li>
         <li *ngFor="let option of extraOptions">
           <mat-checkbox
             color="primary"
