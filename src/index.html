@@ -8,7 +8,11 @@
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
 
-    gtag('config', 'G-N8CJ1CQ0KY');
+    // Report the page without its query string: the calculator keeps salary
+    // inputs (income, hours, ruling, ...) in URL params, which must not reach GA.
+    var cleanLocation = location.origin + location.pathname;
+    gtag('set', { page_location: cleanLocation });
+    gtag('config', 'G-N8CJ1CQ0KY', { page_location: cleanLocation });
     // TODO: remove UA config after verifying GA4 native data
     gtag('config', 'UA-12112718-8');
   </script>
