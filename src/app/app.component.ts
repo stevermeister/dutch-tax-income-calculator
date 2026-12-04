@@ -13,6 +13,22 @@ import { environment } from '../environments/environment';
     selector: 'app-root',
     templateUrl: './app.component.html',
     styles: [`
+    .extra-options-header-item {
+      margin-top: 16px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #e0e0e0;
+      margin-bottom: 8px;
+    }
+    .extra-options-header-item:first-child {
+      margin-top: 4px;
+    }
+    .extra-options-group-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #888;
+    }
     .output-results-table {
       width: 600px;
     }
@@ -114,13 +130,52 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
   paycheck!: any;
 
   extraOptions = [
+    // Net
+    { isHeader: true, title: 'Net', name: '', sign: '', label: '', checked: false },
     {
-      name: 'grossAllowance',
+      name: 'netYear',
       sign: '',
-      title: 'Year Gross Holiday Allowance',
-      label: 'Gross Holiday Allowance per year',
+      title: 'Year Net Income',
+      label: 'Annual Net Income',
+      checked: true,
+    },
+    {
+      name: 'netMonth',
+      sign: '',
+      title: 'Month Net Income',
+      label: 'Monthly Net Income',
+      checked: true,
+    },
+    {
+      name: 'netWeek',
+      sign: '',
+      title: 'Week Net Income',
+      label: 'Weekly Net Income',
       checked: false,
     },
+    {
+      name: 'netDay',
+      sign: '',
+      title: 'Day Net Income',
+      label: 'Daily Net Income',
+      checked: false,
+    },
+    {
+      name: 'netHour',
+      sign: '',
+      title: 'Hour Net Income',
+      label: 'Hourly Net Income',
+      checked: false,
+    },
+    {
+      name: 'netAllowance',
+      sign: '',
+      title: 'Year Net Holiday Allowance',
+      label: 'Year Net Holiday Allowance',
+      checked: false,
+    },
+    // Gross
+    { isHeader: true, title: 'Gross', name: '', sign: '', label: '', checked: false },
     {
       name: 'grossYear',
       sign: '',
@@ -157,25 +212,27 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       checked: false,
     },
     {
-      name: 'taxFreeYear',
-      sign: '-',
-      title: 'Tax Free Income',
-      label: 'Amount of income that goes tax free',
-      checked: false,
-    },
-    {
-      name: 'taxFree',
+      name: 'grossAllowance',
       sign: '',
-      title: 'Ruling Real Percentage',
-      label: 'Absolute Percentage calculated from ruling income and non ruling',
+      title: 'Year Gross Holiday Allowance',
+      label: 'Gross Holiday Allowance per year',
       checked: false,
     },
+    // Tax & Credits
+    { isHeader: true, title: 'Tax & Credits', name: '', sign: '', label: '', checked: false },
     {
       name: 'taxableYear',
       sign: '',
       title: 'Taxable Income',
       label: 'Taxable Income Amount',
       checked: true,
+    },
+    {
+      name: 'taxFreeYear',
+      sign: '-',
+      title: 'Tax Free Income',
+      label: 'Amount of income that goes tax free',
+      checked: false,
     },
     {
       name: 'payrollTax',
@@ -224,45 +281,10 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       checked: false,
     },
     {
-      name: 'netAllowance',
+      name: 'taxFree',
       sign: '',
-      title: 'Year Net Holiday Allowance',
-      label: 'Year Net Holiday Allowance',
-      checked: false,
-    },
-    {
-      name: 'netYear',
-      sign: '',
-      title: 'Year Net Income',
-      label: 'Annual Net Income',
-      checked: true,
-    },
-    {
-      name: 'netMonth',
-      sign: '',
-      title: 'Month Net Income',
-      label: 'Monthly Net Income',
-      checked: true,
-    },
-    {
-      name: 'netWeek',
-      sign: '',
-      title: 'Week Net Income',
-      label: 'Weekly Net Income',
-      checked: false,
-    },
-    {
-      name: 'netDay',
-      sign: '',
-      title: 'Day Net Income',
-      label: 'Daily Net Income',
-      checked: false,
-    },
-    {
-      name: 'netHour',
-      sign: '',
-      title: 'Hour Net Income',
-      label: 'Hourly Net Income',
+      title: 'Ruling Real Percentage',
+      label: 'Absolute Percentage calculated from ruling income and non ruling',
       checked: false,
     },
   ];
@@ -291,16 +313,23 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       this.screenWidth = window.innerWidth;
     };
     
-    this.route.queryParams.subscribe(queryParams => {
-      queryParams['income'] && this.income.setValue(Number(queryParams['income']));
-      queryParams['startFrom'] && this.startFrom.setValue(queryParams['startFrom']);
-      queryParams['selectedYear'] && this.selectedYear.setValue(queryParams['selectedYear']);
-      queryParams['older'] && this.older.setValue(queryParams['older'] === 'true');
-      queryParams['allowance'] && this.allowance.setValue(queryParams['allowance'] === 'true');
-      queryParams['hoursAmount'] && this.hoursAmount.setValue(queryParams['hoursAmount']);
-      queryParams['ruling'] && this.ruling.setValue(queryParams['ruling'] === 'true');
-      queryParams['holidayPayoutMay'] && this.holidayPayoutMay.setValue(queryParams['holidayPayoutMay'] === 'true');
-    });
+    const opts = { emitEvent: false };
+    const params = new URLSearchParams(window.location.search);
+    params.get('income') && this.income.setValue(Number(params.get('income')), opts);
+    params.get('startFrom') && this.startFrom.setValue(params.get('startFrom') as any, opts);
+    params.get('selectedYear') && this.selectedYear.setValue(params.get('selectedYear')!, opts);
+    params.get('older') && this.older.setValue(params.get('older') === 'true', opts);
+    params.get('allowance') && this.allowance.setValue(params.get('allowance') === 'true', opts);
+    params.get('hoursAmount') && this.hoursAmount.setValue(Number(params.get('hoursAmount')), opts);
+    params.get('ruling') && this.ruling.setValue(params.get('ruling') === 'true', opts);
+    params.get('rulingChoice') && this.rulingChoice.setValue(params.get('rulingChoice')!, opts);
+    params.get('holidayPayoutMay') && this.holidayPayoutMay.setValue(params.get('holidayPayoutMay') === 'true', opts);
+    if (params.get('extraOptions')) {
+      const checkedNames = params.get('extraOptions')!.split(',');
+      this.extraOptions.forEach(option => {
+        option.checked = checkedNames.includes(option.name);
+      });
+    }
 
 
     merge(
@@ -497,6 +526,7 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
   }
 
   updateRouter() {
+    const checkedExtraOptions = this.extraOptions.filter(o => o.checked).map(o => o.name).join(',');
     const raw: Record<string, unknown> = {
       income: this.income.getRawValue(),
       startFrom: this.startFrom.getRawValue(),
@@ -506,7 +536,9 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       socialSecurity: true,
       hoursAmount: this.hoursAmount.getRawValue(),
       ruling: this.ruling.getRawValue(),
+      rulingChoice: this.rulingChoice.getRawValue(),
       holidayPayoutMay: this.holidayPayoutMay.getRawValue(),
+      extraOptions: checkedExtraOptions || null,
     };
 
     // Map invalid values to null so Angular Router removes them from the URL.

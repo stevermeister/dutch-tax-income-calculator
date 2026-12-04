@@ -104,11 +104,13 @@
     <mat-card>
       <h3>Extra Options</h3>
       <ul class="list-style-type-none">
-        <li *ngFor="let option of extraOptions">
+        <li *ngFor="let option of extraOptions" [class.extra-options-header-item]="option.isHeader">
+          <div *ngIf="option.isHeader" class="extra-options-group-label">{{ option.title }}</div>
           <mat-checkbox
+            *ngIf="!option.isHeader"
             color="primary"
             [checked]="option.checked"
-            (change)="option.checked = !option.checked; recalculate()"
+            (change)="option.checked = !option.checked; recalculate(); updateRouter()"
             >{{ option.title }}</mat-checkbox
           >
         </li>
