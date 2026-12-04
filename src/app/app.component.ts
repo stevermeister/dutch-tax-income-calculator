@@ -411,7 +411,7 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       } as any
     );
 
-    const mayPayout = this.holidayPayoutMay.getRawValue() && this.allowance.getRawValue();
+    const mayPayout = this.holidayPayoutMay.getRawValue();
     const netAllowance = this.paycheck.netAllowance || 0;
 
     this.dataSource = this.extraOptions
