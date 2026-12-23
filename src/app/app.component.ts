@@ -8,6 +8,13 @@ import { debounceTime, filter, takeUntil } from 'rxjs/operators';
 import { CookieService } from 'ngx-cookie-service';
 import { SwUpdate } from '@angular/service-worker';
 import { environment } from '../environments/environment';
+import {
+  expatCohorts,
+  expatTransitions,
+  parseExpatCohort,
+  type ExpatCohort,
+  type RulingChoice,
+} from './ruling/expat-transition';
 
 @Component({
     selector: 'app-root',
@@ -102,12 +109,15 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
   readonly MINUTES_PER_CALCULATION = 23; // estimated minutes saved per calculation
   title = 'dutch-tax-income-calculator';
   selectedYear = new FormControl(constants.currentYear.toString());
-  years = constants.years.reverse().map((year: number) => year.toString());
+  readonly currentYear = constants.currentYear;
+  readonly years = [...constants.years].reverse().map((year) => year.toString());
+  readonly expatCohorts = expatCohorts;
   hoursAmount = new FormControl(constants.defaultWorkingHours);
   income = new FormControl(60000);
   startFrom = new FormControl<'Year' | 'Month' | 'Week' | 'Day' | 'Hour'> ('Year');
   ruling = new FormControl(false);
-  rulingChoice = new FormControl('normal');
+  rulingChoice = new FormControl<RulingChoice>('normal', { nonNullable: true });
+  rulingCohort = new FormControl<ExpatCohort | null>(null);
   allowance = new FormControl(false);
   holidayPayoutMay = new FormControl(false);
   older = new FormControl(false);
@@ -278,6 +288,18 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
 
   screenWidth: number;
 
+  get usesExpatTransition(): boolean {
+    return !!expatTransitions?.[this.selectedYear.value ?? String(this.currentYear)];
+  }
+
+  get requiresRulingCohort(): boolean {
+    return this.ruling.value === true && this.usesExpatTransition;
+  }
+
+  get missingRulingCohort(): boolean {
+    return this.requiresRulingCohort && this.rulingCohort.value === null;
+  }
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -291,15 +313,21 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       this.screenWidth = window.innerWidth;
     };
     
-    this.route.queryParams.subscribe(queryParams => {
-      queryParams['income'] && this.income.setValue(Number(queryParams['income']));
-      queryParams['startFrom'] && this.startFrom.setValue(queryParams['startFrom']);
-      queryParams['selectedYear'] && this.selectedYear.setValue(queryParams['selectedYear']);
-      queryParams['older'] && this.older.setValue(queryParams['older'] === 'true');
-      queryParams['allowance'] && this.allowance.setValue(queryParams['allowance'] === 'true');
-      queryParams['hoursAmount'] && this.hoursAmount.setValue(queryParams['hoursAmount']);
-      queryParams['ruling'] && this.ruling.setValue(queryParams['ruling'] === 'true');
-      queryParams['holidayPayoutMay'] && this.holidayPayoutMay.setValue(queryParams['holidayPayoutMay'] === 'true');
+    this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(queryParams => {
+      const silent = { emitEvent: false };
+      if (queryParams['income']) this.income.setValue(Number(queryParams['income']), silent);
+      if (queryParams['startFrom']) this.startFrom.setValue(queryParams['startFrom'], silent);
+      const year = queryParams['selectedYear'];
+      this.selectedYear.setValue(this.years.includes(year) ? year : String(this.currentYear), silent);
+      if (queryParams['older']) this.older.setValue(queryParams['older'] === 'true', silent);
+      if (queryParams['allowance']) this.allowance.setValue(queryParams['allowance'] === 'true', silent);
+      if (queryParams['hoursAmount']) this.hoursAmount.setValue(Number(queryParams['hoursAmount']), silent);
+      this.ruling.setValue(queryParams['ruling'] === 'true', silent);
+      const choice = queryParams['rulingChoice'];
+      this.rulingChoice.setValue(choice === 'young' || choice === 'research' ? choice : 'normal', silent);
+      this.rulingCohort.setValue(parseExpatCohort(queryParams['rulingCohort']), silent);
+      if (queryParams['holidayPayoutMay']) this.holidayPayoutMay.setValue(queryParams['holidayPayoutMay'] === 'true', silent);
+      this.recalculate();
     });
 
 
@@ -312,8 +340,9 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       this.holidayPayoutMay.valueChanges,
       this.hoursAmount.valueChanges,
       this.rulingChoice.valueChanges,
+      this.rulingCohort.valueChanges,
       this.ruling.valueChanges
-    ).subscribe((_) => {
+    ).pipe(takeUntil(this.destroy$)).subscribe(() => {
       this.updateRouter();
       this.recalculate();
     });
@@ -393,6 +422,13 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
   }
 
   recalculate(): void {
+    if (this.missingRulingCohort) {
+      this.paycheck = undefined;
+      this.dataSource = [];
+      this.cellsWithOverflow.clear();
+      this.hideTooltip();
+      return;
+    }
     this.calculationSubject.next();
     const salary = {
       income: this.income.getRawValue() ?? 0,
@@ -407,8 +443,11 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       +(this.selectedYear.getRawValue() ?? constants.currentYear),
       {
         checked: this.ruling.getRawValue() ?? false,
-        choice: this.rulingChoice.getRawValue() ?? 'normal',
-      } as any
+        choice: this.rulingChoice.getRawValue(),
+        ...(this.requiresRulingCohort && this.rulingCohort.value
+          ? { cohort: this.rulingCohort.value }
+          : {}),
+      }
     );
 
     const mayPayout = this.holidayPayoutMay.getRawValue() && this.allowance.getRawValue();
@@ -506,6 +545,8 @@ export class AppComponent implements OnInit, AfterViewChecked, OnDestroy {
       socialSecurity: true,
       hoursAmount: this.hoursAmount.getRawValue(),
       ruling: this.ruling.getRawValue(),
+      rulingChoice: this.ruling.value ? this.rulingChoice.value : null,
+      rulingCohort: this.requiresRulingCohort ? this.rulingCohort.value : null,
       holidayPayoutMay: this.holidayPayoutMay.getRawValue(),
     };
 

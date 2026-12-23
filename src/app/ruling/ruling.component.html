@@ -1,15 +1,31 @@
-<mat-card class="description">
-    <mat-card-content>
-        <h2>About 30% Ruling</h2>
-        <p> The salary criteria for the <b>30% ruling</b> as per January {{year}} are as follows:<br></p>
-        <ul> 
-        <li>The salary amount does not matter if working with scientific research.</li>
-        <li>The annual taxable salary for an employee with a master’s degree and who is younger than 30 years, must be more than
-            <b>{{ruling[year].young | currency:"EUR ": '': '0.0-0'}}</b> ({{year - 1}}: {{ruling[year - 1].young | currency:"EUR ": '': '0.0-0'}}).
+<mat-card class="description" *ngIf="ruling[year] as standard">
+  <mat-card-content>
+    <ng-container *ngIf="transition as expat; else historical">
+      <h2>About the {{ year }} expat ruling</h2>
+      <p>These are the annual taxable wage norms. The wage must be above the applicable amount.</p>
+      <ul>
+        <li>Used in the final 2023 payroll period: up to {{ expat.pre2024Rate | percent }} with the former wage norms.</li>
+        <li>First used in 2024: up to {{ expat.standardRate | percent }} with the former wage norms.</li>
+        <li>First used in 2025 or later: up to {{ expat.standardRate | percent }} with the new wage norms.</li>
+        <li>
+          Former norms: {{ expat.oldThreshold.normal | currency:'EUR':'symbol':'1.0-0' }} standard,
+          or {{ expat.oldThreshold.young | currency:'EUR':'symbol':'1.0-0' }} with a qualifying master’s degree and under 30.
         </li>
-        <li>The annual taxable salary for other employees must be more than
-            <b>{{ruling[year].normal | currency:"EUR ": '': '0.0-0'}}</b> ({{year - 1}}: {{ruling[year - 1].normal | currency:"EUR ": '': '0.0-0' }}).
+        <li>
+          New norms: {{ standard.normal | currency:'EUR':'symbol':'1.0-0' }} standard,
+          or {{ standard.young | currency:'EUR':'symbol':'1.0-0' }} with a qualifying master’s degree and under 30.
         </li>
-        </ul>
-    </mat-card-content>  
+      </ul>
+      <p>Qualifying scientific researchers are exempt from these wage norms. This estimate assumes full-year, continuing eligibility.</p>
+    </ng-container>
+    <ng-template #historical>
+      <h2>About the 30% ruling</h2>
+      <p>The annual taxable wage must be above the applicable {{ year }} norm:</p>
+      <ul>
+        <li>Qualifying scientific researchers are exempt from the wage norm.</li>
+        <li>Under 30 with a qualifying master’s degree: {{ standard.young | currency:'EUR':'symbol':'1.0-0' }}.</li>
+        <li>Other employees: {{ standard.normal | currency:'EUR':'symbol':'1.0-0' }}.</li>
+      </ul>
+    </ng-template>
+  </mat-card-content>
 </mat-card>

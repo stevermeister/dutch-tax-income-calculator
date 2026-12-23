@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { constants } from 'dutch-tax-income-calculator';
+import { expatTransitions } from './expat-transition';
 
 @Component({
     selector: 'app-ruling',
@@ -9,6 +10,9 @@ import { constants } from 'dutch-tax-income-calculator';
 export class RulingComponent {
 
   @Input() year!: number;
-  ruling = constants.rulingThreshold;
+  readonly ruling = constants.rulingThreshold;
+  get transition() {
+    return expatTransitions?.[this.year];
+  }
 
 }
