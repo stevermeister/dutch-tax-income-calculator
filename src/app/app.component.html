@@ -2,7 +2,7 @@
   <button mat-icon-button aria-label="menu icon" (click)="drawer.toggle()">
     <mat-icon>menu</mat-icon>
   </button>
-  <span title="makes your work easy" class="toolbar-title">Dutch Income Tax Calculator 2026</span>
+  <span title="makes your work easy" class="toolbar-title">Dutch Income Tax Calculator {{ currentYear }}</span>
 
   <span class="spacer"></span>
 
@@ -55,7 +55,7 @@
         </li>
         <li>
           <mat-checkbox color="primary" [formControl]="ruling"
-            >30% ruling</mat-checkbox
+            >{{ usesExpatTransition ? 'Expat ruling (30% / 27%)' : '30% ruling' }}</mat-checkbox
           >
         </li>
       </ul>
@@ -85,6 +85,15 @@
           >Other</mat-radio-button
         >
       </mat-radio-group>
+
+      <mat-form-field *ngIf="requiresRulingCohort" appearance="fill">
+        <mat-label>When you first used the expat ruling</mat-label>
+        <mat-select [formControl]="rulingCohort">
+          <mat-option *ngFor="let cohort of expatCohorts" [value]="cohort.value">
+            {{ cohort.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
 
       <mat-form-field appearance="fill">
         <mat-label>Year</mat-label>
@@ -145,7 +154,10 @@
 
   <mat-card>
     <h2>Calculations for {{ selectedYear.getRawValue() }}</h2>
-    <div class="results-container" style="display: flex; gap: 20px; align-items: flex-start;">
+    <p *ngIf="missingRulingCohort" role="status">
+      Choose when you first used the expat ruling to calculate your 2027 estimate.
+    </p>
+    <div *ngIf="!missingRulingCohort" class="results-container" style="display: flex; gap: 20px; align-items: flex-start;">
       <section class="output-results-table mat-elevation-z8" tabindex="0">
         <table mat-table [dataSource]="dataSource">
           <!--- Note that these columns can be defined in any order.
